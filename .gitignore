@@ -1,0 +1,84 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Local environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Hugging Face / model caches (do not commit model weights)
+.huggingface/
+.cache/
+models/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Runtime data
+outputs/
+logs/
+data/
+tmp/
+.tmp/
+.runtime-test/
+.runtime-test.pid
+*.wav
+*.mp3
+*.flac
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/test-results/
+frontend/playwright-report/
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+.venv-minimax/
+.venv-acestep/
+
+.venv-auk/
+.venv-yue2/
+.venv-sheetsage2/
+
+.runtime/
+
+# Agent-owned local scratch, caches and worktrees
+/.local/cache/
+/.local/worktrees/
+/.worktrees/
+
+# Per-installation settings and local scratch (never publish)
+/config/settings.json
+/.local/
+/*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

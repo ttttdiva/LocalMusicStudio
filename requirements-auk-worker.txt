@@ -1,0 +1,14 @@
+# Install ONLY into the dedicated .venv-auk environment via scripts/setup_auk.py.
+# MiniMax's transformers 5.x environment must never be modified for AuK.
+# The setup script freezes the preinstalled CUDA torch family during resolution.
+auk @ git+https://github.com/Tencent-Hunyuan/AuK.git@fa94a87d3d47905a9f3de2bf7f7a22c0471fe61e
+torch>=2.7,<2.8
+torchaudio>=2.7,<2.8
+torchvision>=0.22,<0.23
+transformers>=4.57,<4.58
+huggingface_hub>=0.34,<1
+pydantic>=2.10,<3
+numpy>=1.26,<3
+soundfile>=0.13,<1
+scipy>=1.11,<2
+# No Gradio / Prompt Enhancer / cloud ASR extras.

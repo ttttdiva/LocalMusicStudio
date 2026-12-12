@@ -1,0 +1,12 @@
+# MiniMax Music 3 process-isolated worker environment.
+#
+# Install ``requirements-base.txt`` first (the setup helpers do this) and
+# install this file with ``--no-deps`` so an existing CUDA-enabled torch wheel
+# is never replaced by an implicit CPU wheel.  The two integration pins below
+# are intentionally exact: the model snapshot and the Diffusers commit are
+# part of every run's reproducibility record.
+# MiniMax model snapshot: bd348f9c49ea3c1b39f33ace3436f8fad435f24e
+diffusers @ git+https://github.com/huggingface/diffusers.git@2da7040be1a2e5f2fcbc8b985083342a308f5a86
+transformers==5.9.0
+accelerate==1.14.0
+tokenizers==0.22.1

@@ -1,0 +1,13 @@
+{
+  "model_id": "MiniMaxAI/MiniMax-Music3",
+  "model_path": "models/MiniMax-Music3",
+  "output_dir": "outputs",
+  "log_dir": "logs",
+  "history_retention": "keep_all",
+  "memory_mode": "auto",
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "host": "127.0.0.1",
+  "port": 8000,
+  "model_source": "local"
+}

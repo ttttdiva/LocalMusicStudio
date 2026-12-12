@@ -1,0 +1,17 @@
+# MiniMax Music 3 WebUI runtime dependencies.
+#
+# IMPORTANT: PyTorch is intentionally not listed here.  Select and install a
+# CUDA-enabled wheel that matches your NVIDIA driver from https://pytorch.org/get-started/locally/
+# before loading the model.  setup.bat/setup.sh never replace an existing torch
+# installation and only report CUDA diagnostics.
+#
+# Diffusers PR #14456 is merged in upstream but was not in the last stable PyPI
+# release when this pin was recorded. Keep this commit until a released version
+# containing MiniMaxMusic3ModularPipeline is verified.
+-r requirements-base.txt
+diffusers @ git+https://github.com/huggingface/diffusers.git@2da7040be1a2e5f2fcbc8b985083342a308f5a86
+# Qwen3 support starts in 4.51.0; the current MiniMax checkpoint metadata is
+# produced with the Transformers 5.x line and the pinned Diffusers commit
+# requires huggingface_hub 1.23+ APIs. Keep these ranges mutually compatible.
+transformers>=5.0,<6
+accelerate>=1.6.0,<2

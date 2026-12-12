@@ -1,0 +1,72 @@
+.audio-editor { color: var(--text, #e4e8f0); width: 100%; min-width: 0; padding-bottom: 32px; }
+.audio-editor * { box-sizing: border-box; }
+.audio-editor h1 { font-size: 28px; margin: 6px 0 8px; }
+.audio-editor h2 { font-size: 17px; margin: 0 0 16px; }
+.audio-editor h3 { font-size: 15px; margin: 0; }
+.audio-editor p { line-height: 1.65; }
+.ae-header { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 24px; }
+.ae-header p { color: #a2afc5; max-width: 800px; margin: 0; }
+.ae-layout { display: grid; grid-template-columns: 245px minmax(320px, 1fr) 320px; gap: 18px; align-items: start; }
+.ae-card { border: 1px solid #303a50; border-radius: 14px; padding: 18px; background: #171e2b; min-width: 0; }
+.ae-center { display: grid; gap: 18px; min-width: 0; }
+.audio-editor label { display: flex; flex-direction: column; gap: 7px; font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+.audio-editor input:not([type=checkbox]):not([type=range]), .audio-editor select, .audio-editor textarea { width: 100%; min-width: 0; border: 1px solid #3c4961; border-radius: 7px; background: #101724; color: #edf0f7; padding: 10px; font: inherit; }
+.audio-editor textarea { resize: vertical; }
+.audio-editor input[type=checkbox] { width: auto; accent-color: #aa99ef; }
+.audio-editor input[type=range] { width: 95px; }
+.audio-editor button, .audio-editor a { min-height: 36px; border-radius: 7px; padding: 8px 10px; font-size: 12px; overflow-wrap: anywhere; }
+.audio-editor button { border: 1px solid #42516a; background: #222e42; color: #e7edf8; cursor: pointer; }
+.audio-editor button:hover:not(:disabled) { background: #344766; }
+.audio-editor button:disabled { opacity: .45; cursor: not-allowed; }
+.audio-editor button:focus-visible, .audio-editor input:focus-visible, .audio-editor select:focus-visible, .audio-editor textarea:focus-visible { outline: 2px solid #bdadff; outline-offset: 2px; }
+.audio-editor a { display: inline-flex; align-items: center; color: #c0b3ff; text-decoration: underline; }
+.ae-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.ae-row label, .ae-check { flex-direction: row !important; align-items: center; margin: 0; }
+.ae-row > input:not([type=checkbox]) { flex: 1; width: auto; min-width: 100px; }
+.ae-drop { padding: 16px 10px; border: 1px dashed #71809d; border-radius: 10px; text-align: center; margin-bottom: 16px; }
+.ae-drop p { color: #97a7bf; font-size: 11px; margin-bottom: 0; }
+.ae-asset-list { display: grid; gap: 7px; max-height: 620px; overflow-y: auto; margin: 14px 0; }
+.ae-asset { display: flex; flex-direction: column; gap: 6px; text-align: left; width: 100%; }
+.ae-asset strong { white-space: normal; overflow-wrap: anywhere; }
+.ae-asset span, .ae-asset small { font-size: 11px; color: #a9b8cf; }
+.audio-editor button.selected { border-color: #b5a3ff; background: #363251; }
+.ae-wave-scroll { overflow-x: auto; background: #0c1420; border-radius: 8px; margin: 12px 0; }
+.ae-wave { display: block; width: 100%; height: 180px; touch-action: pan-y; cursor: crosshair; }
+.ae-wave-path { stroke: #92b8ff; stroke-width: 1; fill: none; }
+.ae-selection { fill: #7960bd; opacity: .28; }
+.ae-zero { stroke: #3c465b; stroke-width: 1; }
+.ae-cursor { stroke: #d3c3ff; stroke-width: 2; }
+.ae-axis { color: #92a0b7; font-size: 11px; padding: 7px; }
+.ae-wave-empty { min-height: 140px; display: grid; place-items: center; color: #93a5c0; line-height: 1.7; padding: 20px; text-align: center; }
+.ae-range { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 12px; }
+.ae-range label { flex: 1; min-width: 80px; }
+.ae-range > button { margin-bottom: 14px; }
+.ae-hint { color: #a9b6ca; font-size: 12px; line-height: 1.6; }
+.ae-details-head { display: flex; align-items: flex-start; gap: 0.25rem; margin-bottom: 0.5rem; }
+.ae-details-head > details { flex: 1; min-width: 0; margin: 0; }
+.ae-details-wrap .ae-details-head { margin-bottom: 0; }
+.ae-warning { color: #ead39c; font-size: 12px; line-height: 1.7; }
+.ae-error { padding: 12px; border: 1px solid #ac5261; background: #392630; color: #ffd9df; border-radius: 7px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.ae-error button { margin-left: 12px; }
+.ae-notice { padding: 12px; background: #1a3b39; border: 1px solid #407e75; border-radius: 7px; }
+.ae-regions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ae-regions span { display: inline-flex; }
+.ae-players { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+.ae-players > div { min-width: 0; }
+.ae-players audio { width: 100%; height: 38px; margin-top: 12px; }
+.ae-players button { width: 100%; }
+.ae-run-list { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; }
+.ae-run-list button { flex: 0 0 175px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.ae-run-list small { color: #a0b1ca; font-size: 10px; }
+.ae-take { padding: 12px; margin: 10px 0; border: 1px solid #35445b; border-radius: 8px; }
+.audio-editor pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 330px; overflow-y: auto; background: #0d1420; border-radius: 7px; padding: 10px; font-size: 11px; }
+.audio-editor details { margin: 12px 0; }
+.audio-editor summary { cursor: pointer; color: #c2cce1; line-height: 1.7; font-size: 13px; margin-bottom: 12px; }
+.ae-plan { border-top: 1px solid #39455b; padding-top: 15px; margin-top: 15px; }
+.ae-submit { display: grid; gap: 10px; margin-top: 16px; }
+.audio-editor .primary-button { background: #7160bb; color: white; font-weight: 700; min-height: 44px; }
+.ae-hash { display: block; overflow-wrap: anywhere; color: #8596b1; font-size: 10px; margin-top: 15px; }
+@media (min-width: 1600px) { .ae-layout { grid-template-columns: 265px minmax(380px, 1fr) 350px; } }
+@media (max-width: 1250px) { .ae-layout { grid-template-columns: 215px minmax(300px, 1fr); } .ae-controls { grid-column: 2; } .ae-library { grid-row: span 2; } }
+@media (max-width: 800px) { .ae-layout { display: flex; flex-direction: column; } .ae-card, .ae-center { width: 100%; } .ae-library { order: 0; } .ae-center { order: 1; } .ae-controls { order: 2; } .ae-asset-list { max-height: 220px; } .ae-header { flex-direction: column; } .ae-players { grid-template-columns: 1fr; } .ae-wave { height: 140px; } }
+.ae-setup code { display: block; white-space: normal; overflow-wrap: anywhere; margin: .4rem 0; }
