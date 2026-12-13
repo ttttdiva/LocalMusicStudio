@@ -255,3 +255,7 @@ safeguards を実装・検証・定期レビューし、原文 Exhibit A — Acc
 生成物の権利、入力した歌詞の許諾、公開時の machine-generated disclosure などを利用者自身が確認する
 責任があります。本 WebUI は MiniMax のオンラインサービスではなく、モデル重みやコードを再ライセンス
 するものではありません。
+
+## エージェントへの音楽制作依頼
+
+曲の生成・アレンジ・カバーをエージェントに依頼する場合は [music-production Skill](.agents/skills/music-production/SKILL.md) を使用できます。音源と希望するアレンジから、曲名・歌手の特定、許可された歌詞の取得またはローカル文字起こし、採譜、試聴版・最終生成、成果物と検証結果の保存を行う手順です。WebUIの手動操作は不要です。補助CLIは `scripts/music_production/` にあります。

@@ -23,3 +23,7 @@
 ## ローカル検証の標準入口
 
 pwsh -NoProfile -File scripts/check.ps1 を共通入口とする。-Plan は予定表示のみで合格ではない。-Full は明示的な追加のビルド・全体検証用で、追加工程がない場合は通常検証と同じ。既存の -BuildDesktop 等の引数は互換性のため保持する。必要な実機・UI・リリース検証は既存規約どおり。GitHub Actions / クラウドCIは使用しない。
+
+## エージェントによる音楽制作
+
+曲の生成・原曲のアレンジ・カバー・歌声や曲調の変更の依頼では、まず [.agents/skills/music-production/SKILL.md](.agents/skills/music-production/SKILL.md) を読み、制作・品質確認・成果物保存まで実行する。Claude Code用にも同一内容を .claude/skills/music-production/SKILL.md に置く。歌詞ファイルをユーザーに必須で求めず、曲名・歌手の同定と許可された歌詞取得または音源からの文字起こしを優先する。両Skillの本文は同期する。
