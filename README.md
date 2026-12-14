@@ -37,6 +37,8 @@ See [ACE Music v1 Flash setup and usage](docs/ACE_MUSIC_FLASH.md) for details. O
 （既存の選択・履歴はそのまま）。導入は `scripts\setup_acemusic.py`。
 [導入・操作・ライフサイクル・制約](docs/ACE_MUSIC_FLASH.md) · Powered by [ACE Music](https://acemusic.ai)
 
+通常の公式生成を維持しながら、外部音源の音響参照カバー・続きの生成を試せる [任意CLI（実験的）](docs/ACE_MUSIC_FLASH_EXTERNAL.md) も利用できます。
+
 ## YuE2 — 既存Studioで音楽参照とメロディーから作曲
 
 **Studio → Engine → YuE2** に、ローカル音楽の取込・試聴・参照範囲指定、
@@ -236,7 +238,8 @@ CUDA 無効、OOM の場合は原因を表示して失敗します。`--memory-m
 - 10〜300 秒は requested max。end-of-audio token で早く終わることがあります。
 - `temperature`、`top_p`、`top_k`、`voice`、`ref_audio`、`language`、`stream=true` など、open-weight
   契約にないパラメータは UI/API に追加していません。
-- MP3 export、ffmpeg、reference audio、SGLang/ComfyUI backend は対象外です。ComfyUI は不要です。
+- MP3 export、reference audio、SGLang/ComfyUI backend は対象外です。ComfyUI は不要です。
+- 音源保存時は WAV 原本に加えて、FFmpeg/libopus（PATH に ffmpeg が必要）で同名の軽量 .opus（64 kbps VBR）を自動出力します。エージェント用 render.py も同じ変換を行います。管理キューでは変換に失敗しても WAV を保持し、ログ・履歴に警告を残します。Opus はファイル保存用の試聴コピーで、編集用の WAV や既存の API 形式は変更しません。
 - モデルのダウンロードと最初の load は大きく、VRAM/RAM/ディスク容量と driver 互換性に依存します。
 - Diffusers PR #14456 は upstream に merge 済みですが、安定版リリースへの収録状況は変わり得ます。
   実装開始時点で確認した merge SHA を requirements に pin し、移行時は実 GPU smoke を再実行してください。
@@ -259,3 +262,5 @@ safeguards を実装・検証・定期レビューし、原文 Exhibit A — Acc
 ## エージェントへの音楽制作依頼
 
 曲の生成・アレンジ・カバーをエージェントに依頼する場合は [music-production Skill](.agents/skills/music-production/SKILL.md) を使用できます。音源と希望するアレンジから、曲名・歌手の特定、許可された歌詞の取得またはローカル文字起こし、採譜、試聴版・最終生成、成果物と検証結果の保存を行う手順です。WebUIの手動操作は不要です。補助CLIは `scripts/music_production/` にあります。
+
+[歌のフックからイントロを作る](docs/MUSIC_INTRO.md) では、本編を残して冒頭の引きを強める方法を、三つの試作と拍ごとの編集例で紹介しています。過去の分析や評価を引くには [曲別研究の保存・参照方法](docs/MUSIC_LIBRARY.md) を参照してください。

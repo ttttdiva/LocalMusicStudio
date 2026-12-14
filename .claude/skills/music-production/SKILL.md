@@ -5,6 +5,8 @@ description: Produce, arrange, cover, or regenerate songs from a user's audio or
 
 # 音楽制作（エージェント用）
 
+参考曲名・過去の分析・好みを使う依頼では、入力準備の前に [music-reference](../music-reference/SKILL.md) で曲別の知識と出典区間を引き、旋律・伴奏・構成など指定された役割を新しい制作条件に変換する。新曲では既存の録音や採譜を丸ごと渡さない。分析・調査だけの依頼は同スキルで完結する。譜面やDAWなど出力先が指定された場合は該当する工程だけを使う。
+
 ユーザーが曲を作る／既存曲をアレンジする依頼をしたら使用する。UI操作の案内だけで終わらず、依頼された実音源を作って保存・検証する。リポジトリの AGENTS.md に従う。Windows では Windows ネイティブの既存環境を使う。推論は公式エンジンのまま。
 
 ## 1. 入力・曲の特定・歌詞の準備
@@ -40,7 +42,7 @@ description: Produce, arrange, cover, or regenerate songs from a user's audio or
 - 現行Flashの制約は caption + lyrics 合計4096文字、scoreはK:ヘッダー付き、durationは最大600秒、seedは32bit整数（現行契約を確認）。ユーザーが長さを指定しないカバーは原曲構成・長さを目標にする。収まらない場合はcaptionを整理し、歌詞を勝手に切らない。
 - まず同一caption/lyrics/seedでfull譜とmelody-only譜の短い試聴版（例えば60〜80秒）を生成し、必要に応じて2〜4方向のcaption・seedを比較する。単純な依頼なら比較本数を減らす。前回の特定のジャンル、seed、長さは固定要件ではない。
 - LocalMusicStudioの管理キュー（Run/Take）を優先。独立したファイル制作で直接APIを使う場合、同じ公式サービスを使い、LocalMusicStudioのキューと競合させない。scripts/acemusic_service.py status/start/stop を使い、起動済みサービスのモデル・出力先・readiness・busyを確認する。起動は必要時だけ。
-- scripts/music_production/render.py は公式のローカルHTTP APIに順次送信し、request/session/events/plan/score/WAV/FLAC/runを保存する。直接APIの成果物はLocalMusicStudioの管理Takeとして自動登録されない。出力先は manifest のあるフォルダからの相対パス（新規フォルダ）で指定し、歌詞・ABCはUTF-8のテキストファイルから読み込める。
+- scripts/music_production/render.py は公式のローカルHTTP APIに順次送信し、request/session/events/plan/score/WAV/FLAC/Opus/runを保存する。直接APIの成果物はLocalMusicStudioの管理Takeとして自動登録されない。出力先は manifest のあるフォルダからの相対パス（新規フォルダ）で指定し、歌詞・ABCはUTF-8のテキストファイルから読み込める。
 
 ```json
 {
@@ -62,12 +64,22 @@ description: Produce, arrange, cover, or regenerate songs from a user's audio or
 - 多数のseedを試す必要がある場合だけ、公式APIの music:false で計画だけ生成し、モデルが書き直したcaptionが意図から逸れていないか確認する。render.py の body に music:false を指定できる。計画選別は音質評価ではない。上位少数を同じ条件・seedで実音源にし、実際に再評価する。計画と本生成の一致を仮定しない。無制限の大量生成はしない。
 - 途中失敗・通信途絶では request/session ID/ログを先に確認。曖昧なPOSTの結果を自動再送しない。render.py は既存完成品を同じリクエストの場合だけ再利用し、不完全な出力先は上書きしない。別出力先を使う前に元セッションの状態を確認する。
 
+## 4a. 外部音源の音響参照・続きの生成（任意・実験的）
+
+標準の採譜＋ABCカバーを変更しない。元音色を参照したい、または提供音源の続きを生成したいという明示的な依頼の場合だけ、[外部音源モード](../../../docs/ACE_MUSIC_FLASH_EXTERNAL.md) を検討する。音響参照を求めない大幅アレンジでは従来経路を優先する。コミュニティモデルは研究・個人用途の非商用限定で、音質・再現性は保証されない。
+
+- `scripts/music_production/flash_external.py status --verify-hashes` で任意導入のアセットを確認する。未導入なら依頼目的に応じて install（referenceだけなら --reference-only）を使う。既存YuE2/Flash環境を再利用する。
+- 通常WebUI/backendと公式Flashサービスを終了し、GPUが空いている場合に限る。独立CLIであり、管理キューと同時に動かさない。別の利用者やJobが使用しているサービスを停止しない。
+- referenceモードは最大40秒の音楽トークンと任意のABC譜・歌詞・captionで新しい曲を生成する。continueモードは原音の保持範囲を0.08秒単位に合わせ、音響潜在表現とトークンを使って続きを生成する。durationは保持音源を含めた全体の秒数。prepareとrenderは分離でき、準備済み成果物を再利用できる。
+- CLIの詳細・制限は外部音源モードのドキュメントを参照する。結果は管理Run/Takeへ自動登録されない。音質・継ぎ目・原曲との関係を評価し、未検証の結果を完成品扱いしない。
+
 ## 5. 品質確認・完成
 
 - 短尺を選んだら、原曲の全構成を含む長さで最終候補を生成する。短尺プレビューや計画だけを完成品としない。
-- WAV/FLACが開けるか、実長、サンプルレート、クリップ、無音、途切れ、歌詞抜け、発音、メロディ、歌声、曲調、伴奏を点検。試聴できる手段があれば実際に比較試聴する。聴取できないなら明示し、分析やメタデータだけで聴感品質を保証しない。
+- WAV/FLACと軽量試聴用の .opus が開けるか、実長、サンプルレート、クリップ、無音、途切れ、歌詞抜け、発音、メロディ、歌声、曲調、伴奏を点検。試聴できる手段があれば実際に比較試聴する。聴取できないなら明示し、分析やメタデータだけで聴感品質を保証しない。
 - メロディ維持が重要なら生成曲をSheetSage2で再採譜し、原曲と拍単位の音高クラス一致、歌唱区間の一致、BPM/調性、移調・オクターブ差を比較する。補助CLI scripts/music_production/compare_melody.py を利用可（4分割/拍、全体オフセット探索、診断的な目安であり聴感保証ではない。拍子や意図的移調に留意）。
-- 成果物は最終WAV/FLAC、必要なら短尺候補、採譜、使用したcaption/lyrics/score/seed、リクエストとQA・出典メモを整理して保存。ユーザーには完成ファイルの実パス、実長、候補の差、検証結果、不足・制約を日本語で報告。
+- 成果物は最終WAV/FLACと同名の軽量 .opus、必要なら短尺候補、採譜、使用したcaption/lyrics/score/seed、リクエストとQA・出典メモを整理して保存。ユーザーには完成ファイルの実パス、実長、候補の差、検証結果、不足・制約を日本語で報告。
+- すべての音源出力（短尺候補・最終版）に、WAVを保持したまま同名の .opus（FFmpeg/libopus、64 kbps VBR、compression_level 10、ステレオ維持）を自動生成する。render.py と管理キューの共通保存処理が対応済み。独自経路でWAVを生成した場合は backend.opus_export.export_opus(Path(...)) を呼ぶ。FFmpegがPATHにあること、.opus がデコードできることを確認し、共有・試聴向けには .opus の実パスとサイズを報告する。変換失敗時は原本を保護し、失敗を報告する。render.py の完成済みWAVは同一manifestの再実行で再推論せず軽量版を補完できる。
 - 自分が起動した不要なサービスと採譜プロセスを停止し、既存サービス・他ジョブは維持する。自分の不要な一時物のみ清掃。実行履歴や私的制作素材をコミット・公開しない。
 
 ## 手順の根拠

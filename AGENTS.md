@@ -26,4 +26,6 @@ pwsh -NoProfile -File scripts/check.ps1 を共通入口とする。-Plan は予�
 
 ## エージェントによる音楽制作
 
+楽曲分析・知識の追加や検索・参考曲の組み合わせ・過去の好みを使う依頼では、[music-reference](.agents/skills/music-reference/SKILL.md) と [曲別研究の保存・参照方法](docs/MUSIC_LIBRARY.md) を読む。分析だけなら試作生成に進まない。制作も頼まれたら選んだ技法を依頼先の制作工程に渡す。曲別記録は原則 Git 非追跡とし、本人が指定した分析JSONのみ非公開リポジトリで管理する。記録は `data/music_knowledge/` に保存し、スキル本文は `.claude/skills/music-reference/SKILL.md` と同期する。
+
 曲の生成・原曲のアレンジ・カバー・歌声や曲調の変更の依頼では、まず [.agents/skills/music-production/SKILL.md](.agents/skills/music-production/SKILL.md) を読み、制作・品質確認・成果物保存まで実行する。Claude Code用にも同一内容を .claude/skills/music-production/SKILL.md に置く。歌詞ファイルをユーザーに必須で求めず、曲名・歌手の同定と許可された歌詞取得または音源からの文字起こしを優先する。両Skillの本文は同期する。

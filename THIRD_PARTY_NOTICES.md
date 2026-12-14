@@ -177,3 +177,13 @@ for the relevant original wording and Japanese translation.
 NumPy, SciPy, SoundFile/libsndfile, PyTorch/TorchAudio/TorchVision, Transformers,
 Hugging Face Hub, and AuK's other installed dependencies retain their own
 licenses. Runtime environment isolation does not replace license compliance.
+
+## ACE Music v1 Flash external audio (optional, experimental)
+
+- [HoppouAI/ACE-Music-v1-Flash-Audio-Tokenizer](https://huggingface.co/HoppouAI/ACE-Music-v1-Flash-Audio-Tokenizer), revision `d189e3634208cdcb0cee6cdfbb458543e5130f43`.
+- [HoppouAI/ACE-Music-v1-Flash-Latent-Encoder](https://huggingface.co/HoppouAI/ACE-Music-v1-Flash-Latent-Encoder), revision `d6ff8ebf313ae48f291c309cd18816bc4b58fd89`.
+- Both are independent community model derivatives of ACE Music, under the ACE Music v1 Flash Community License (research, learning and personal projects only; no commercial use). Preserve the downloaded LICENSE and NOTICE files. Based on ACE Music v1 Flash, [acemusic.ai](https://acemusic.ai).
+- The optional installer retrieves the separately distributed [ManyOtherFunctions/Yue2-WannabeTokenizer](https://huggingface.co/ManyOtherFunctions/Yue2-WannabeTokenizer) inference files at revision `093dc3d008601abc2c3ae51eceebf61329805a40`. See its upstream documentation and terms; the source and weights are not vendored.
+- The continuation mode reuses the existing `m-a-p/YuE2-Vae` asset, CC BY-NC 4.0. No additional rights are granted by LocalMusicStudio.
+
+See [external-audio documentation](docs/ACE_MUSIC_FLASH_EXTERNAL.md) for installation and limitations.

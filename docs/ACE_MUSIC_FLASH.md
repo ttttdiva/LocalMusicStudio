@@ -8,6 +8,8 @@ LocalMusicStudio は ACE Music v1 Flash を **公式推論ランタイム `acemu
 - 公式重み: <https://huggingface.co/ACE-Music/ACE-Music-V1-Flash>（revision `5d871e92f030e22ff9f2f8b1c61c78ffc7de6549`）
 - API 仕様: 公式 `docs/API.md`・`skills/acemusic/references/http-api.md`・`service.md`（v0.1.0）を一次情報として実装
 
+通常の採譜カバー・Retakeとは別に、音響参照カバーや外部音源の続きの生成を試すための任意CLIがあります。公式サービスや既存のStudio動作は変更しません。詳細は [外部音源モード（実験的）](ACE_MUSIC_FLASH_EXTERNAL.md) を参照してください。
+
 ## ライセンス
 
 - コード（公式 `acemusic` プログラム・Python パッケージ）: Apache License 2.0

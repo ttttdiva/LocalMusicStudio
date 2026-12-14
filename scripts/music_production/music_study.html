@@ -1,0 +1,250 @@
+<!doctype html>
+<!-- music-library generated -->
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>楽曲研究</title>
+<style>
+:root{--ink:#162e32;--bg:#f7f6f1;--muted:#506769;--line:#ced6d2;--green:#126654;--lime:#c4f8ad}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.83 system-ui,"Yu Gothic UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1230px;margin:auto;padding:40px 4vw;display:grid;grid-template-columns:minmax(300px,34%) 1fr;gap:5%}
+aside,section{min-width:0}
+small,code,.mono{font:normal 13px/1.6 Consolas,monospace;letter-spacing:.02em}
+header{border-top:3px solid var(--ink);padding:14px 0}
+header small{letter-spacing:.18em;color:var(--green);font-weight:bold}
+h1{font-size:clamp(32px,4.3vw,64px);letter-spacing:-.055em;line-height:1.06;margin:20px 0 10px}
+h2{font-size:21px;line-height:1.5;margin:4px 0 12px;letter-spacing:-.02em}
+p{margin:8px 0 12px}
+#pulse{font-weight:650;color:var(--green)}
+#deck{position:sticky;top:20px;background:var(--ink);color:white;padding:20px;border-radius:14px;z-index:1}
+#deck small{color:var(--lime)}
+#now{font-weight:700;margin:5px 0 12px;line-height:1.5}
+#deck button{border:1px solid #7d9893;color:inherit}
+#deck button:hover,#deck button[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+audio{display:block;width:100%;height:42px;margin:12px 0}
+#timeline{display:flex;gap:2px;margin:8px 0 14px}
+#timeline button{border:none;min-width:1px;background:#74938f;border-radius:2px;padding:0;height:20px}
+#timeline button:nth-child(even){background:#9cb6ad}
+#timeline button:hover,#timeline button.active{background:var(--lime)}
+button,a,select{font:inherit;cursor:pointer;color:var(--green);text-underline-offset:4px}
+button,select{padding:5px 11px;background:transparent;border:1px solid var(--line);border-radius:7px;font-size:14px;font-weight:650}
+:is(a,button,select):focus-visible{outline:3px solid #c6881c;outline-offset:2px}
+button:hover,button[aria-pressed=true]{background:var(--green);color:white;border-color:transparent}
+#lead{font-size:17px;line-height:2;margin:0 0 20px}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:9px}
+.row strong{font-size:14px;min-width:13em}
+#compare>div{padding:9px 0;border-top:1px solid var(--line)}
+#compare details{font-size:14px;margin-top:6px}
+#compare summary{color:var(--green);width:fit-content}
+table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:4px 7px;border-bottom:1px solid var(--line)}
+th{background:#e1ece4}
+nav{padding:12px 0}
+nav button{font-size:15px}
+article{padding:24px 0;border-top:1px solid var(--line);scroll-margin-top:15px}
+article:target{border-color:var(--green);border-width:3px}
+article small{color:var(--muted)}
+dt{color:var(--green);font-weight:bold;font-size:14px}
+dd{margin:0 0 12px}
+dl{margin:12px 0}
+.reading{padding:0 0 0 14px;border-left:3px solid #87ba95}
+.ref{display:flex;align-items:baseline;gap:10px;margin:9px 0;font-size:14px}
+.ref button{white-space:nowrap;font:14px/1.6 Consolas,monospace}
+.related{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+details{margin-top:15px}
+summary{cursor:pointer;font-weight:600}
+#err{color:#ffdca9}
+@media(max-width:860px){
+ main{display:block;padding:22px 5vw}aside{display:contents}
+ #deck{top:0;padding:10px 14px;border-radius:0 0 12px 12px;margin-bottom:20px}
+ #deck small{display:none}
+ #now{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+ #timeline{display:none}
+ audio{height:34px;margin:7px 0}
+ article{scroll-margin-top:158px}
+ .row button{font-size:13px;padding:3px 8px}
+}
+</style>
+<main>
+<aside>
+<header><small>LISTENING NOTES</small><h1 id="title"></h1><div id="artist"></div><p id="pulse"></p></header>
+<div id="deck">
+<small id="clock"></small>
+<div id="now" aria-live="polite"></div>
+<div id="timeline"></div>
+<audio controls preload="metadata" id="media"></audio>
+<div class="row">
+<button id="all">通し再生</button><button id="repeat" aria-pressed="false">区間ループ</button>
+<button id="slower" aria-pressed="false">0.8 倍速</button>
+</div>
+<div id="err" role="alert"></div>
+</div>
+</aside>
+<section>
+<p id="lead"></p>
+<div id="compare"></div>
+<nav id="tabs" aria-label="分析の切り替え"></nav>
+<div id="items"></div>
+<details id="methods"><summary>音源・分析方法・限界</summary></details>
+</section>
+</main>
+<script type="application/json" id="data">%%PAYLOAD%%</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const {song:s,url,fields} = JSON.parse($("data").textContent);
+const parts = [...s.sections,...s.details];
+const byId = new Map(parts.map(p=>[p.id,p]));
+const roles = {melody:"旋律",harmony:"和声",rhythm:"リズム",form:"構成",arrangement:"編曲",vocal:"歌唱",sound:"音色",mix:"ミックス"};
+const titles = {sections:"全曲の流れ", details:"聴きどころ", techniques:"制作への応用"};
+const fmt = t => [Math.floor(t/60), Math.floor(t%60)].map(n=>String(n).padStart(2,"0")).join(":") + "." + String(Math.round(t*1000)%1000).padStart(3,"0");
+function el(tag,parent,text,cls){
+  const e = document.createElement(tag);
+  if(text!==undefined) e.textContent = text;
+  if(cls) e.className = cls;
+  parent.append(e);
+  return e;
+}
+function btn(parent,text,click){
+  const e=el("button",parent,text);
+  e.onclick=click;
+  return e;
+}
+function link(parent,key,text){
+  const e=el("a",parent,text);
+  e.href="#"+key;
+}
+document.title=s.title+" ｜ 楽曲研究";
+for(const k of ["title","artist","pulse"]) $(k).textContent=s[k];
+$("lead").textContent=s.overview;
+for(const t of s.methods) el("p",$("methods"),t);
+el("code",$("methods"),s.source.path+" · SHA-256 "+s.source.sha256);
+const a=$("media");
+let clip=null, looping=false, timer=0;
+function failed(){ $("err").textContent="元音源を開けません。元のフォルダー構成とブラウザーの再生対応をご確認ください。"; }
+a.onerror=failed;
+a.src=url;
+function play(p){
+  clip=p;
+  a.currentTime=p?p.start:0;
+  a.play().catch(e=>{ if(e.name!=="AbortError") failed(); });
+  update();
+}
+function update(){
+  const cur=s.sections.find(p=>p.start<=a.currentTime && a.currentTime<p.end);
+  $("now").textContent=(clip||cur)?.title || s.title;
+  $("clock").textContent=clip ? fmt(clip.start)+" – "+fmt(clip.end) : "FULL TRACK  ／  "+fmt(s.source.seconds);
+  for(const bar of $("timeline").children)bar.classList.toggle("active",bar.dataset.key===cur?.id);
+}
+function limit(){
+  if(a.paused || a.seeking)return;
+  if(clip && a.currentTime<clip.start-.12)clip=null;
+  if(a.currentTime >= (clip?.end ?? s.source.seconds)){
+    if(looping && clip)a.currentTime=clip.start;
+    else a.pause();
+  }
+}
+a.onplay=()=>{
+  if(clip && a.currentTime>=clip.end) a.currentTime=clip.start;
+  clearInterval(timer);
+  timer=setInterval(limit,25);
+};
+a.onpause=()=>clearInterval(timer);
+a.onended=()=>{if(looping && clip)play(clip);};
+a.ontimeupdate=update;
+$("all").onclick=()=>play(null);
+$("repeat").onclick=e=>{looping=!looping;e.currentTarget.setAttribute("aria-pressed",String(looping));};
+$("slower").onclick=e=>{a.playbackRate=a.playbackRate===1 ? .8 : 1;e.currentTarget.setAttribute("aria-pressed",String(a.playbackRate!==1));};
+for(const p of s.sections){
+  const b=btn($("timeline"),"",()=>play(p));
+  b.dataset.key=p.id;
+  b.setAttribute("aria-label",fmt(p.start)+" "+p.title);
+  b.style.flexGrow=String(p.end-p.start);
+}
+update();
+for(const pair of s.comparisons||[]){
+  const block=el("div",$("compare"));
+  const row=el("div",block,undefined,"row");
+  el("strong",row,pair.title);
+  for(const key of pair.anchors){
+    const p=byId.get(key);
+    const b=btn(row,"▶ "+fmt(p.start),()=>play(p));
+    b.setAttribute("aria-label",p.title+" "+fmt(p.start));
+  }
+  if(pair.listen){
+    const guide=el("details",block);
+    guide.open=pair===s.comparisons[0];
+    el("summary",guide,pair.table?"聴き方と比較表":"聴き方");
+    el("p",guide,pair.listen);
+    if(pair.table){
+      const table=el("table",guide);
+      table.setAttribute("aria-label",pair.title);
+      pair.table.forEach((cells,i)=>{
+        const tr=el("tr",table);
+        cells.forEach(v=>el(i?"td":"th",tr,v));
+      });
+    }
+  }
+}
+const keyOf=p=>(s.sections.includes(p)?"sections-":"details-")+p.id;
+function article(p){
+  const box=el("article",$("items"));
+  box.id=keyOf(p);
+  const row=el("div",box,undefined,"row");
+  btn(row,"▶ "+fmt(p.start)+" – "+fmt(p.end),()=>play(p));
+  el("small",row,p.confidence);
+  el("h2",box,p.title);
+  el("p",box,p.heard);
+  el("p",box,p.reading,"reading");
+  const related=el("div",box,undefined,"related");
+  for(const c of s.techniques)if(c.anchors.includes(p.id))link(related,"techniques-"+c.id,"↗ "+c.title);
+  el("small",box,s.id+"@"+s.revision+"/"+p.id);
+}
+function card(c){
+  const box=el("article",$("items"));
+  box.id="techniques-"+c.id;
+  el("small",box,c.roles.map(r=>roles[r]).join(" ＋ ")+"　／　"+c.family);
+  el("h2",box,c.title);
+  el("p",box,c.effect,"reading");
+  for(const id of c.anchors){
+    const p=byId.get(id),row=el("div",box,undefined,"ref");
+    btn(row,"▶ "+fmt(p.start),()=>play(p));
+    link(row,keyOf(p),p.title);
+  }
+  const dl=el("dl",box);
+  for(const [key,label] of Object.entries(fields)){
+    if(key==="effect")continue;
+    el("dt",dl,label);
+    el("dd",dl,c[key]);
+  }
+  el("small",box,s.id+"#"+c.id);
+}
+function render(){
+  const target=location.hash.slice(1), group=target.split("-")[0];
+  const active=Object.hasOwn(titles,group)?group:"sections";
+  $("tabs").replaceChildren();
+  $("items").replaceChildren();
+  for(const [k,label] of Object.entries(titles)){
+    const b=btn($("tabs"),label+" "+s[k].length,()=>{location.hash=k;});
+    b.setAttribute("aria-pressed",String(k===active));
+  }
+  if(active==="techniques"){
+    const select=el("select",$("tabs"));
+    select.setAttribute("aria-label","制作の担当");
+    el("option",select,"全分野").value="";
+    for(const [k,label] of Object.entries(roles))if(s.techniques.some(c=>c.roles.includes(k)))el("option",select,label).value=k;
+    select.onchange=()=>{
+      $("items").replaceChildren();
+      s.techniques.filter(c=>!select.value||c.roles.includes(select.value)).forEach(card);
+    };
+    select.onchange();
+  }else s[active].forEach(article);
+  if(target.includes("-") && $(target)) $(target).scrollIntoView();
+}
+window.onhashchange=render;
+render();
+</script>
+</html>

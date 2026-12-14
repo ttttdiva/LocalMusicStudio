@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import shutil
 import sqlite3
 from datetime import datetime, timezone
 
@@ -232,6 +233,11 @@ def test_run_events_multi_artifact_lineage_selection_and_integrity(tmp_path) -> 
         assert "child" in store.get_run_lineage("parent")["child_run_ids"]
 
         path, _ = store.resolve_artifact_file(primary["id"])
+        if shutil.which("ffmpeg"):
+            assert path.with_suffix(".opus").read_bytes().startswith(b"OggS")
+            assert history.get(parent["history_id"])["opus_exports"] == [
+                str(path.with_suffix(".opus").relative_to(history.root))
+            ]
         path.write_bytes(path.read_bytes() + b"tamper")
         with pytest.raises(ArtifactIntegrityError):
             store.resolve_artifact_file(primary["id"])

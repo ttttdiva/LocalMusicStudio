@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 import shutil
@@ -33,7 +34,20 @@ from .engine_contracts import (
     RunEnvelope,
 )
 from .errors import HistoryNotFoundError, OutputWriteError
+from .opus_export import OpusExportError, export_opus
 from .schemas import JobType
+
+
+logger = logging.getLogger(__name__)
+
+
+def _listening_copy(path: Path) -> tuple[Path | None, str | None]:
+    try:
+        return export_opus(path), None
+    except (OpusExportError, OSError) as exc:
+        warning = f"Opus export failed for {path.name}: {exc}"
+        logger.warning("%s", warning)
+        return None, warning
 
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -126,6 +140,8 @@ class AudioWriteResult:
     duration: float
     sha256: str
     size_bytes: int
+    opus_path: Path | None = None
+    opus_error: str | None = None
 
 
 def _to_audio_array(audio: Any) -> Any:
@@ -379,8 +395,9 @@ class HistoryStore:
             info = read_wav_metadata(path)
             if info["channels"] != 2:
                 raise OutputWriteError("Generated WAV is not stereo")
+            opus_path, opus_error = _listening_copy(path)
             return AudioWriteResult(
-                path=path,
+                path=path, opus_path=opus_path, opus_error=opus_error,
                 sha256=sha256_file(path),
                 size_bytes=int(path.stat().st_size),
                 **info,
@@ -515,6 +532,10 @@ class HistoryStore:
                 ),
             ).model_dump(mode="json")
         ]
+        if result.opus_path is not None:
+            metadata["opus_exports"] = [str(result.opus_path.relative_to(self.root))]
+        if result.opus_error:
+            metadata["warnings"] = [{"code": "opus_export_failed", "message": result.opus_error}]
         if run is not None:
             metadata["run"] = run.to_record().model_dump(mode="json")
         if provenance is not None:
@@ -584,6 +605,8 @@ class HistoryStore:
         staged: list[tuple[Any, Path]] = []
         used_paths: set[str] = set()
         used_keys: set[tuple[int, str]] = set()
+        opus_relatives: list[Path] = []
+        opus_warnings: list[dict[str, str]] = []
         try:
             for artifact in artifacts:
                 artifact_key = sanitize_component(
@@ -650,6 +673,17 @@ class HistoryStore:
                         )
                     stage_path.write_bytes(data)
                 staged.append((artifact, relative))
+
+            # Generate sidecars in the same atomic staging directory, after all
+            # WAV masters are present. Do not add a second editable Take or
+            # replace the lossless artifact used by existing API clients.
+            for artifact, relative in staged:
+                if artifact.media_type == "audio/wav":
+                    opus_path, warning = _listening_copy(stage_dir / relative)
+                    if opus_path is not None:
+                        opus_relatives.append(opus_path.relative_to(stage_dir))
+                    if warning:
+                        opus_warnings.append({"code": "opus_export_failed", "message": warning})
 
             os.replace(stage_dir, final_dir)
             committed = True
@@ -731,6 +765,7 @@ class HistoryStore:
                 warnings = getattr(result, "warnings", None)
             if not isinstance(warnings, list):
                 warnings = []
+            warnings = [*warnings, *opus_warnings]
             requested_payload = fields.get("requested_payload")
             if not isinstance(requested_payload, dict):
                 try:
@@ -759,6 +794,8 @@ class HistoryStore:
                 "requested_payload": requested_payload,
                 "effective_payload": effective_payload,
                 "warnings": warnings,
+                "opus_exports": [str((final_dir / relative).relative_to(root_path))
+                                 for relative in opus_relatives],
                 "effective_compute": fields.get("effective_compute"),
                 "caption": caption,
                 "lyrics": lyrics,

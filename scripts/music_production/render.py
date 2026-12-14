@@ -9,6 +9,7 @@ import argparse
 import json
 import sys
 import time
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from backend.acemusic_flash.contracts import FlashGenerateTask
 from backend.acemusic_flash.service import AceMusicClient, ServiceController
+from backend.opus_export import export_opus
 
 TERMINAL = {"complete", "failed", "stopped"}
 QUIET_EVENTS = {"delta", "abc", "lm_progress", "dit", "decoder", "audio"}
@@ -26,7 +28,12 @@ def read_json(path: Path):
 
 
 def write_json(path: Path, value) -> None:
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary = path.with_name(f".{path.name}-{uuid.uuid4().hex}.tmp")
+    try:
+        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def safe_output(root: Path, value: str) -> Path:
@@ -107,10 +114,20 @@ def completed(out: Path, body: dict) -> dict | None:
     raise ValueError(f"output contains a different or incomplete run; inspect it before retrying: {out}")
 
 
+def ensure_listening_copy(out: Path, result: dict, body: dict) -> dict:
+    if result["status"] != "complete" or not body.get("music", True):
+        return result
+    path = export_opus(out / "song.wav")
+    updated = {**result, "opus": {"file": path.name, "size_bytes": path.stat().st_size}}
+    if updated != result:
+        write_json(out / "run.json", updated)
+    return updated
+
+
 def render(client, name: str, out: Path, body: dict, timeout: float) -> dict:
     prior = completed(out, body)
     if prior:
-        return prior
+        return ensure_listening_copy(out, prior, body)
     out.mkdir(parents=True, exist_ok=True)
     with (out / "request.json").open("x", encoding="utf-8") as f:
         json.dump(body, f, ensure_ascii=False, indent=2)
@@ -161,8 +178,9 @@ def render(client, name: str, out: Path, body: dict, timeout: float) -> dict:
             result["audio"] = wav_metadata(out / "song.wav")
         elif plan is None:
             raise ValueError("plan-only session completed without a metadata event")
+    # Persist the completed master first, so an Opus error never causes another GPU session.
     write_json(out / "run.json", result)
-    return result
+    return ensure_listening_copy(out, result, body)
 
 
 def main() -> int:
@@ -174,9 +192,24 @@ def main() -> int:
     if not 0 < args.timeout <= 7200:
         p.error("timeout must be in (0, 7200]")
     jobs = load_jobs(args.jobs)
-    pending = [(name, out, body) for name, out, body in jobs if completed(out, body) is None]
-    if args.check or not pending:
-        print(json.dumps({"jobs": len(jobs), "pending": len(pending), "check_only": args.check}))
+    pending = []
+    finished = []
+    for name, out, body in jobs:
+        prior = completed(out, body)
+        if prior is None:
+            pending.append((name, out, body))
+        else:
+            finished.append((out, prior, body))
+    if args.check:
+        missing = sum(body.get("music", True) and not (out / "song.opus").is_file()
+                      for out, _, body in finished)
+        print(json.dumps({"jobs": len(jobs), "pending": len(pending),
+                          "missing_opus": missing, "check_only": True}))
+        return 0
+    for out, prior, body in finished:
+        ensure_listening_copy(out, prior, body)
+    if not pending:
+        print(json.dumps({"jobs": len(jobs), "pending": 0, "check_only": False}))
         return 0
     controller = ServiceController()
     handle = controller.discover()
